@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KHTN 6 – Kính hiển vi ảo: Quan sát tế bào</title>
+<style>
+:root{--g:#0f5e4a;--g2:#177a60;--mint:#d9f3ea;--ink:#14302a;--paper:#fbfdf9;--ora:#ff8a1f;--yel:#ffd23f;--pink:#c04b86;--bad:#b3261e;--ok:#1b7f3b;--line:#cfe3da;--mut:#53695f}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#0d3b30;line-height:1.55}
+header{max-width:1080px;margin:auto;padding:14px 14px 4px;color:#fff;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-end}
+.sch{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--yel);font-weight:700}
+h1{margin:2px 0 0;font-size:clamp(22px,4.6vw,36px);line-height:1.1}
+h1 small{display:block;font-size:.45em;font-weight:600;color:#bfe9da;margin-top:5px}
+.stars{background:var(--yel);color:#3a2a00;border-radius:999px;padding:6px 16px;font-weight:800;font-size:17px;box-shadow:0 3px 0 #c79a00}
+nav{max-width:1080px;margin:8px auto 0;padding:0 10px;display:flex;gap:6px;overflow-x:auto}
+nav button{flex:1;min-width:150px;border:0;border-radius:12px 12px 0 0;padding:10px 8px;font:inherit;font-weight:700;font-size:14px;background:#1d5d4d;color:#bfe9da;cursor:pointer}
+nav button small{display:block;font-weight:500;font-size:11px;opacity:.85}
+nav button.on{background:var(--paper);color:var(--g)}
+main{max-width:1080px;margin:0 auto;background:var(--paper);border-radius:0 0 18px 18px;padding:16px;min-height:60vh}
+.tab{display:none}.tab.on{display:block;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+h2{margin:2px 0 4px;color:var(--g);font-size:23px}
+h3{margin:14px 0 4px;color:var(--g2);font-size:18px}
+.tag{display:inline-block;background:var(--g);color:var(--yel);font-weight:700;border-radius:8px;padding:1px 10px;font-size:13px;margin-right:6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.goal{background:var(--mint);border-left:6px solid var(--g2);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:15px}
+.row{display:flex;gap:14px;flex-wrap:wrap}.col{flex:1;min-width:280px}
+button.b,.btn{font:inherit;border:0;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;background:var(--g);color:#fff}
+button.b.alt{background:#fff;color:var(--g);border:2px solid var(--g)}
+button.b:disabled{opacity:.45;cursor:not-allowed}
+.opt{display:block;width:100%;text-align:left;margin:5px 0;padding:9px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;font:inherit;cursor:pointer}
+.opt:hover{border-color:var(--g2)}.opt.ok{background:#dff5e5;border-color:var(--ok)}.opt.no{background:#fde4e2;border-color:var(--bad)}
+.fb{margin-top:6px;font-size:14px;min-height:20px}.fb.ok{color:var(--ok)}.fb.no{color:var(--bad)}
+.hint{font-size:13.5px;color:var(--mut)}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}
+table.t th{background:var(--mint);color:var(--g)}
+select,input[type=text]{font:inherit;padding:5px 7px;border:2px solid var(--line);border-radius:8px;max-width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:2px solid var(--g2);background:#fff;color:var(--g);border-radius:999px;padding:4px 12px;font:inherit;font-weight:700;cursor:pointer}
+.chip.sel{background:var(--g);color:#fff}.chip.used{opacity:.4;text-decoration:line-through}
+.scope{position:relative;width:100%;max-width:560px;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#000;border:10px solid #222;box-shadow:0 0 0 4px #888,0 10px 24px rgba(0,0,0,.35);margin:auto}
+.scope canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.scope .warn{position:absolute;left:8%;right:8%;top:42%;background:rgba(179,38,30,.92);color:#fff;text-align:center;padding:8px;border-radius:10px;font-weight:700;display:none}
+.ctl{display:grid;grid-template-columns:90px 1fr 46px;gap:6px 8px;align-items:center;font-size:14px;margin:6px 0}
+.ctl input[type=range]{width:100%}
+.mag button{margin:2px;padding:7px 12px}.mag button.on{background:var(--ora)}
+.mis{list-style:none;padding:0;margin:6px 0}.mis li{padding:5px 8px;border-radius:8px;margin:3px 0;background:#f1f6f3;font-size:14px}
+.mis li.done{background:#dff5e5}.mis li.done:before{content:"✅ "}.mis li:not(.done):before{content:"⬜ "}
+.gal{display:flex;gap:8px;flex-wrap:wrap}.gal .th{width:120px;text-align:center;font-size:12px}
+.gal .ring{width:120px;height:120px;border-radius:50%;overflow:hidden;background:#000;border:3px solid #333}
+.gal img{width:100%;height:100%;display:block}
+svg text{font-family:inherit}
+.hs{cursor:pointer}.hs:hover{filter:brightness(1.1)}
+.leg span{display:inline-block;margin:3px 6px 3px 0;padding:3px 9px;border-radius:999px;background:var(--mint);font-size:13px;cursor:default}
+.leg span:hover,.leg span.on{background:var(--ora);color:#fff}
+details{background:#f5faf7;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:6px 0}
+summary{cursor:pointer;font-weight:700;color:var(--g2)}
+.lv{display:inline-block;border-radius:6px;padding:0 8px;color:#fff;font-weight:700;font-size:12px;margin-right:6px}
+.lv1{background:#2e8b57}.lv2{background:#d98200}.lv3{background:#b3261e}
+footer{max-width:1080px;margin:10px auto;padding:0 12px 24px;color:#9fd2c0;font-size:12.5px}
+@media print{header,nav,.btn,button{display:none}body{background:#fff}main{padding:0}.tab{display:block!important;page-break-after:always}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="sch" id="school">Trường THCS Võ Thị Sáu · Hải Phòng · KHTN 6 – Kết nối tri thức với cuộc sống</div>
+ <h1>Kính hiển vi ảo – Quan sát tế bào<small>Bộ học liệu số: Bài 18 · Bài 19 · Bài 21 (Thực hành quan sát và phân biệt một số loại tế bào)</small></h1></div>
+ <div class="stars" id="stars">⭐ 0</div>
+</header>
+<nav id="nav">
+ <button data-t="t1" class="on">1 · Bài giảng số<small>tiến trình có tương tác</small></button>
+ <button data-t="t2">2 · Trình bày, minh họa<small>hình, sơ đồ, infographic</small></button>
+ <button data-t="t3">3 · Kính hiển vi ảo<small>tương tác và mô phỏng</small></button>
+ <button data-t="t4">4 · Kiểm tra, đánh giá<small>10 câu + phiếu thực hành</small></button>
+ <button data-t="t5">5 · Hỗ trợ tự học<small>3 mức, gợi ý, tự đánh giá</small></button>
+</nav>
+<main>
+
+<!-- ================= 1. BÀI GIẢNG SỐ ================= -->
+<section class="tab on" id="t1">
+ <h2><span class="tag">Bài giảng số</span>Tế bào – đơn vị cơ bản của sự sống và thực hành quan sát tế bào</h2>
+ <div class="goal"><b>Yêu cầu cần đạt:</b> (1) Nêu được khái niệm, chức năng của tế bào; (2) nhận biết hình dạng, kích thước một số loại tế bào; (3) nêu và gọi tên được các thành phần chính của tế bào thực vật, tế bào động vật; (4) sử dụng kính hiển vi quang học quan sát được tế bào biểu bì hành tây, phân biệt với tế bào trứng cá.<br>
+ <span class="hint">Tiến trình 5 hoạt động (khoảng 2 tiết): bấm lần lượt từng hoạt động bên dưới.</span></div>
+ <div class="chips" id="stepbar"></div>
+ <div id="stepbody"></div>
+</section>
+
+<!-- ================= 2. TRÌNH BÀY, MINH HỌA ================= -->
+<section class="tab" id="t2">
+ <h2><span class="tag">Trình bày, minh họa</span>Hình ảnh và sơ đồ về tế bào, kính hiển vi, cách làm tiêu bản</h2>
+ <p class="hint">Mọi hình do tác giả tự vẽ bằng mã (không dùng ảnh bên ngoài). Di chuột (hoặc chạm) vào tên để nhìn bộ phận tương ứng.</p>
+ <div class="card"><h3>A. Các bộ phận của kính hiển vi quang học</h3>
+  <div class="row"><div class="col" id="msvg"></div><div class="col"><div class="leg" id="mleg"></div><div id="minfo" class="goal">Chạm vào một bộ phận để xem chức năng.</div></div></div></div>
+ <div class="card"><h3>B. Tế bào thực vật và tế bào động vật (sơ đồ)</h3>
+  <div class="row"><div class="col" id="plantsvg"></div><div class="col" id="animsvg"></div></div>
+  <table class="t" style="margin-top:8px"><tr><th>Thành phần</th><th>Tế bào thực vật</th><th>Tế bào động vật</th><th>Chức năng chính</th></tr>
+  <tr><td>Thành tế bào</td><td>Có</td><td>Không</td><td>Bảo vệ, giữ hình dạng tế bào</td></tr>
+  <tr><td>Màng tế bào</td><td>Có</td><td>Có</td><td>Bao bọc, kiểm soát chất đi vào – đi ra</td></tr>
+  <tr><td>Chất tế bào</td><td>Có</td><td>Có</td><td>Nơi diễn ra phần lớn hoạt động sống</td></tr>
+  <tr><td>Nhân</td><td>Có</td><td>Có</td><td>Điều khiển hoạt động sống của tế bào</td></tr>
+  <tr><td>Lục lạp</td><td>Có (ở tế bào lá, phần xanh)</td><td>Không</td><td>Quang hợp</td></tr>
+  <tr><td>Không bào lớn</td><td>Thường có</td><td>Nhỏ hoặc không</td><td>Chứa nước, chất dự trữ</td></tr></table></div>
+ <div class="card"><h3>C. Bốn bước làm tiêu bản biểu bì hành tây</h3><div id="storysvg"></div></div>
+ <div class="card"><h3>D. Hình dạng tế bào rất đa dạng</h3><div id="shapesvg"></div></div>
+</section>
+
+<!-- ================= 3. KÍNH HIỂN VI ẢO ================= -->
+<section class="tab" id="t3">
+ <h2><span class="tag">Tương tác và mô phỏng</span>Phòng thực hành ảo: Kính hiển vi quan sát tế bào</h2>
+ <div class="goal">Làm đúng thao tác như Bài 4 – Bài 21: <b>chọn tiêu bản → vật kính nhỏ lấy nét → chuyển vật kính 40x → tìm nhân → chụp và vẽ</b>. Kéo (hoặc dùng nút mũi tên) để di chuyển tiêu bản.</div>
+ <div class="row">
+  <div class="col" style="flex:1.2">
+   <div class="scope"><canvas id="cv" width="560" height="560"></canvas><div class="warn" id="warn">⚠️ Vật kính chạm lam kính! Vặn ốc to ngược lại ngay.</div></div>
+   <p class="hint" style="text-align:center" id="fov"></p>
+  </div>
+  <div class="col">
+   <h3>1. Chọn tiêu bản</h3>
+   <select id="slsel"><option value="">— chọn tiêu bản —</option><option value="hanh">Biểu bì vảy hành tây (SGK Bài 21)</option><option value="trung">Tế bào trứng cá (SGK Bài 21)</option><option value="nm">Tế bào niêm mạc má người (mở rộng)</option></select>
+   <h3>2. Vật kính</h3>
+   <div class="mag" id="mag"><button class="b on" data-m="4">4x</button><button class="b" data-m="10">10x</button><button class="b" data-m="40">40x</button></div>
+   <h3>3. Lấy nét và ánh sáng</h3>
+   <div class="ctl"><span>Ốc to</span><input type="range" id="coarse" min="0" max="100" value="5"><b id="cv1">5</b>
+    <span>Ốc nhỏ</span><input type="range" id="fine" min="0" max="100" value="50"><b id="cv2">50</b>
+    <span>Ánh sáng</span><input type="range" id="light" min="20" max="100" value="75"><b id="cv3">75</b></div>
+   <div class="row" style="gap:4px"><button class="b alt" data-mv="l">◀</button><button class="b alt" data-mv="u">▲</button><button class="b alt" data-mv="d">▼</button><button class="b alt" data-mv="r">▶</button><button class="b" id="snap" disabled>📷 Chụp và ghi vào bảng thu hoạch</button></div>
+   <h3>Nhiệm vụ</h3>
+   <ul class="mis" id="mis"></ul>
+   <div class="fb" id="mfb"></div>
+  </div>
+ </div>
+ <div class="card"><h3>Bảng thu hoạch (theo mục III, Bài 21)</h3>
+  <p class="hint">Ảnh em chụp được:</p><div class="gal" id="gal"><span class="hint">Chưa có ảnh nào.</span></div>
+  <div style="overflow-x:auto"><table class="t" style="margin-top:8px"><tr><th></th><th>Tế bào biểu bì hành tây</th><th>Tế bào trứng cá</th></tr>
+  <tr><td>Thành phần quan sát được</td><td><input type="text" id="h1" placeholder="vd: …"></td><td><input type="text" id="t1x" placeholder="vd: …"></td></tr>
+  <tr><td>Thành phần không quan sát được</td><td><input type="text" id="h2" placeholder="vd: …"></td><td><input type="text" id="t2x" placeholder="vd: …"></td></tr></table></div>
+  <button class="b" id="chk">Kiểm tra bảng</button> <div class="fb" id="chkfb"></div></div>
+</section>
+
+<!-- ================= 4. KIỂM TRA ĐÁNH GIÁ ================= -->
+<section class="tab" id="t4">
+ <h2><span class="tag">Kiểm tra, đánh giá</span>Bài kiểm tra nhanh 10 câu và phiếu đánh giá thực hành</h2>
+ <p class="hint">Mỗi lần làm, thứ tự đáp án đổi khác. Điểm chỉ lưu trên máy em, không gửi đi đâu.</p>
+ <div id="quiz"></div>
+ <div class="card"><h3>Phiếu đánh giá thực hành kính hiển vi (giáo viên hoặc bạn cùng nhóm chấm)</h3>
+  <table class="t"><tr><th>Tiêu chí</th><th>Đạt (2đ)</th><th>Chưa hoàn toàn (1đ)</th><th>Chưa đạt (0đ)</th><th>Điểm</th></tr>
+   <tr><td>1. Chuẩn bị và đặt tiêu bản đúng</td><td>Đủ dụng cụ, lamen không bọt khí</td><td>Có bọt khí hoặc thiếu 1 dụng cụ</td><td>Sai nhiều</td><td><select class="rb"><option>0</option><option>1</option><option>2</option></select></td></tr>
+   <tr><td>2. Dùng vật kính nhỏ trước, lấy nét rõ</td><td>10x rõ nét, tự điều chỉnh</td><td>Rõ nét khi được nhắc</td><td>Không lấy được nét</td><td><select class="rb"><option>0</option><option>1</option><option>2</option></select></td></tr>
+   <tr><td>3. Chuyển sang 40x an toàn</td><td>Chỉ dùng ốc nhỏ, không chạm lam kính</td><td>Dùng ốc to nhưng kịp dừng</td><td>Để vật kính chạm lam kính</td><td><select class="rb"><option>0</option><option>1</option><option>2</option></select></td></tr>
+   <tr><td>4. Vẽ và ghi chú hình quan sát</td><td>Vẽ đúng, đủ 3 chú thích</td><td>Thiếu 1 chú thích</td><td>Thiếu nhiều</td><td><select class="rb"><option>0</option><option>1</option><option>2</option></select></td></tr>
+   <tr><td>5. Trả lời câu hỏi và vệ sinh sau thực hành</td><td>Đúng cả 2 ý, dọn gọn</td><td>Đúng 1 ý</td><td>Chưa trả lời được</td><td><select class="rb"><option>0</option><option>1</option><option>2</option></select></td></tr></table>
+  <p><b>Tổng: <span id="rtot">0</span>/10</b> — <span id="rlv" class="hint"></span></p></div>
+</section>
+
+<!-- ================= 5. TỰ HỌC ================= -->
+<section class="tab" id="t5">
+ <h2><span class="tag">Hỗ trợ tự học</span>Phiếu nhiệm vụ tự học 3 mức độ</h2>
+ <p class="hint">Chọn mức phù hợp với em. Bí quyết: làm xong mức dễ rồi sang mức tiếp theo. Gợi ý mở dần từng nấc, hãy tự nghĩ trước.</p>
+ <div id="selfstudy"></div>
+ <div class="card"><h3>Em tự đánh giá</h3><div id="selfchk"></div><div class="fb" id="selffb"></div></div>
+</section>
+</main>
+<footer>Học liệu số đề xuất theo Công văn số 5158/SGDĐT-GDTrH (Sở GDĐT Hải Phòng). Hình vẽ do tác giả tự dựng bằng mã; nội dung bám SGK KHTN 6 – Kết nối tri thức với cuộc sống (Bài 18, 19, 21). Xây dựng có hỗ trợ của công cụ trí tuệ nhân tạo (Claude); tác giả đã kiểm tra, đối chiếu và chịu trách nhiệm về nội dung. <span id="auth"></span><br><button class="btn" style="background:#1d5d4d;padding:4px 10px" id="exp">Xuất tiến độ (.json)</button> <button class="btn" style="background:#1d5d4d;padding:4px 10px" id="clr">Xoá tiến độ trên máy này</button></footer>
+
+<script>
+"use strict";
+const AUTHOR="Hà Thị Thu – Nguyễn Thị Thanh Hoa";
+const WORDWALL_URL="";      // (tuỳ chọn) dán link Wordwall của tổ vào đây, nút sẽ hiện trong Hoạt động 4
+const NIL=new Proxy({},{get:()=>()=>NIL,set:()=>true}),$=s=>document.querySelector(s)||NIL, $$=s=>[...document.querySelectorAll(s)];
+if(AUTHOR) $("#auth").textContent="Tác giả: "+AUTHOR+".";
+const LS={g(k){try{return localStorage.getItem(k)}catch(e){return null}},s(k,v){try{localStorage.setItem(k,v)}catch(e){}},d(k){try{localStorage.removeItem(k)}catch(e){}}};
+let stars=+(LS.g("khtn6_stars")||0);
+function addStar(n){stars+=n;LS.s("khtn6_stars",stars);$("#stars").textContent="⭐ "+stars}
+$("#stars").textContent="⭐ "+stars;
+$$("#nav button").forEach(b=>b.onclick=()=>{$$("#nav button").forEach(x=>x.classList.toggle("on",x===b));$$(".tab").forEach(t=>t.classList.toggle("on",t.id===b.dataset.t))});
+function goTab(id){$(`#nav button[data-t=${id}]`).click();window.scrollTo(0,0)}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ============ SVG: sơ đồ tế bào (có nhãn) ============ */
+const PARTS={thanh:"Thành tế bào",mang:"Màng tế bào",chat:"Chất tế bào",nhan:"Nhân",lucLap:"Lục lạp",khongBao:"Không bào"};
+function cellSVG(kind,id){
+ if(kind==="plant") return `<svg id="${id}" viewBox="0 0 300 220" width="100%"><rect x="12" y="14" width="276" height="192" rx="22" fill="none" stroke="#b08a4a" stroke-width="13" data-part="thanh" class="hs"/>
+ <rect x="19" y="21" width="262" height="178" rx="16" fill="#e4f4d2" data-part="chat" class="hs"/>
+ <rect x="19" y="21" width="262" height="178" rx="16" fill="none" stroke="#c04b86" stroke-width="5" data-part="mang" class="hs"/>
+ <ellipse cx="170" cy="118" rx="74" ry="50" fill="#bfe6f5" stroke="#8cc7de" data-part="khongBao" class="hs"/>
+ <circle cx="62" cy="78" r="19" fill="#f2b8d4" stroke="#b5528a" stroke-width="2.5" data-part="nhan" class="hs"/><circle cx="62" cy="78" r="6" fill="#b5528a" pointer-events="none"/>
+ ${[[48,150],[92,168],[110,48],[236,60],[240,170]].map(p=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="14" ry="8" fill="#3aa34a" stroke="#1f6e2d" data-part="lucLap" class="hs"/>`).join("")}</svg>`;
+ return `<svg id="${id}" viewBox="0 0 300 220" width="100%"><path d="M150 16c52-4 108 28 120 78 12 52-22 98-76 108-56 10-120-12-142-60C32 94 70 20 150 16z" fill="#fde9d9" stroke="#c04b86" stroke-width="6" data-part="mang" class="hs"/>
+ <path d="M150 28c44-2 92 24 102 66 10 44-18 84-64 92-48 8-102-10-120-52C54 100 84 30 150 28z" fill="#fbd9bd" data-part="chat" class="hs"/>
+ <circle cx="150" cy="108" r="30" fill="#f2b8d4" stroke="#b5528a" stroke-width="2.5" data-part="nhan" class="hs"/><circle cx="150" cy="108" r="9" fill="#b5528a" pointer-events="none"/></svg>`;
+}
+
+/* ============ 1. BÀI GIẢNG SỐ ============ */
+const STEPS=["① Khởi động","② Khám phá: kích thước","③ Khám phá: hình dạng","④ Cấu tạo tế bào","⑤ Thực hành và vận dụng"];
+let step=0, stepDone={};
+function renderSteps(){
+ $("#stepbar").innerHTML=STEPS.map((s,i)=>`<button class="chip ${i===step?"sel":""}" data-i="${i}">${s}${stepDone[i]?" ✔":""}</button>`).join("");
+ $$("#stepbar .chip").forEach(b=>b.onclick=()=>{step=+b.dataset.i;renderSteps()});
+ [s0,s1,s2,s3,s4][step]();
+}
+function s0(){
+ $("#stepbody").innerHTML=`<div class="card"><h3>Khởi động – Em dự đoán</h3>
+ <p>Một bức tường được xây từ rất nhiều viên gạch. Theo em, cơ thể một cây lúa, một con cá được “xây” từ thành phần nào?</p>
+ <div id="q0"></div><div class="fb" id="f0"></div></div>`;
+ const opts=[["Từ rất nhiều tế bào",1],["Từ các viên gạch nhỏ như bức tường",0],["Từ một khối chất lỏng liền nhau",0],["Chỉ có người mới có tế bào",0]];
+ $("#q0").innerHTML=shuffle(opts).map(o=>`<button class="opt" data-c="${o[1]}">${o[0]}</button>`).join("");
+ $$("#q0 .opt").forEach(b=>b.onclick=()=>{const ok=b.dataset.c==="1";b.classList.add(ok?"ok":"no");
+  $("#f0").className="fb "+(ok?"ok":"no");
+  $("#f0").textContent=ok?"Đúng rồi! Tế bào là đơn vị cấu trúc và chức năng cơ bản của mọi sinh vật (trừ virus không có cấu tạo tế bào). Mình cùng quan sát tế bào bằng kính hiển vi nhé.":"Chưa đúng. Hãy thử lại: sinh vật được tạo nên từ những “viên gạch sự sống” rất nhỏ.";
+  if(ok&&!stepDone[0]){stepDone[0]=1;addStar(1);renderSteps()}});
+}
+const SIZES=[ // tên, kích thước ước chừng (mm), ghi chú
+ {n:"Tế bào trứng gà (lòng đỏ)",mm:30,e:"🥚"},{n:"Tế bào trứng cá",mm:2,e:"🐟"},{n:"Tế bào biểu bì hành tây",mm:.2,e:"🧅"},
+ {n:"Tế bào hồng cầu người",mm:.007,e:"🩸"},{n:"Vi khuẩn (cỡ nhỏ)",mm:.002,e:"🦠"}];
+function s1(){
+ $("#stepbody").innerHTML=`<div class="card"><h3>Khám phá 1 – Kích thước tế bào: chọn dụng cụ quan sát</h3>
+ <p class="hint">Chọn dụng cụ rồi xem tế bào nào em nhìn thấy được. (Kích thước là giá trị gần đúng, chỉ để so sánh.)</p>
+ <div class="chips" id="tools"><button class="chip sel" data-m="0.1">👁️ Mắt thường</button><button class="chip" data-m="0.02">🔍 Kính lúp</button><button class="chip" data-m="0.0002">🔬 Kính hiển vi quang học</button></div>
+ <table class="t" id="sztab"></table>
+ <p><b>Em rút ra:</b> <select id="sq"><option value="">— chọn —</option><option value="1">Phần lớn tế bào rất nhỏ, cần kính hiển vi để quan sát</option><option value="0">Mọi tế bào đều nhìn thấy bằng mắt thường</option><option value="0">Mọi tế bào đều có kích thước bằng nhau</option></select>
+ <div class="fb" id="sfb"></div></div>`;
+ let thr=0.1;
+ function draw(){$("#sztab").innerHTML="<tr><th>Tế bào</th><th>Kích thước gần đúng</th><th>Thấy được?</th></tr>"+SIZES.map(s=>{const ok=s.mm>=thr;return `<tr><td>${s.e} ${s.n}</td><td>${s.mm>=1?s.mm+" mm":(s.mm*1000)+" µm"}</td><td>${ok?"✅ Thấy":"❌ Chưa thấy"}</td></tr>`}).join("")}
+ draw();
+ $$("#tools .chip").forEach(b=>b.onclick=()=>{$$("#tools .chip").forEach(x=>x.classList.toggle("sel",x===b));thr=+b.dataset.m;draw()});
+ $("#sq").onchange=e=>{const ok=e.target.value==="1";$("#sfb").className="fb "+(ok?"ok":"no");$("#sfb").textContent=ok?"Chính xác! Hầu hết tế bào có kích thước rất nhỏ nên phải dùng kính hiển vi.":"Chưa đúng, em nhìn lại cột “Thấy được?”.";if(ok&&!stepDone[1]){stepDone[1]=1;addStar(1);renderSteps()}};
+}
+function s2(){
+ const items=[["sphere","Tế bào trứng","hình cầu"],["disc","Tế bào hồng cầu","hình đĩa, lõm hai mặt"],["star","Tế bào thần kinh","nhiều nhánh"],["poly","Tế bào biểu bì","nhiều cạnh, xếp sát nhau"]];
+ const svg={sphere:`<circle cx="40" cy="40" r="30" fill="#ffb347" stroke="#c9741a" stroke-width="3"/>`,disc:`<ellipse cx="40" cy="40" rx="30" ry="22" fill="#d4474a" stroke="#8b1d20" stroke-width="3"/><ellipse cx="40" cy="40" rx="12" ry="8" fill="#b02f33"/>`,star:`<g stroke="#6a4c93" stroke-width="3" fill="none"><path d="M40 40L10 12M40 40L70 14M40 40L8 56M40 40L72 62M40 40L40 76"/></g><circle cx="40" cy="40" r="11" fill="#b196d9" stroke="#6a4c93" stroke-width="3"/>`,poly:`<polygon points="14,40 28,14 54,14 68,40 54,66 28,66" fill="#d7efc7" stroke="#4f8f3a" stroke-width="3"/><circle cx="41" cy="40" r="8" fill="#e8b3d0"/>`};
+ $("#stepbody").innerHTML=`<div class="card"><h3>Khám phá 2 – Hình dạng tế bào: nối hình với tên</h3>
+ <p class="hint">Chọn một hình, rồi chọn cách mô tả đúng.</p>
+ <div class="row" id="shp">${shuffle(items).map(it=>`<div class="card" style="width:210px;text-align:center"><svg viewBox="0 0 80 80" width="90">${svg[it[0]]}</svg><div><b>${it[1]}</b></div>
+ <select data-a="${it[2]}"><option value="">— hình dạng —</option>${shuffle(items).map(x=>`<option>${x[2]}</option>`).join("")}</select><div class="hint"></div></div>`).join("")}</div>
+ <div class="fb" id="shfb"></div></div>`;
+ $$("#shp select").forEach(s=>s.onchange=()=>{const ok=s.value===s.dataset.a;s.nextElementSibling.textContent=s.value?(ok?"✅ Đúng":"❌ Chưa đúng"):"";
+  const all=$$("#shp select").every(x=>x.value===x.dataset.a);if(all){$("#shfb").className="fb ok";$("#shfb").textContent="Tuyệt! Tế bào có nhiều hình dạng khác nhau, phù hợp với chức năng của chúng.";if(!stepDone[2]){stepDone[2]=1;addStar(1);renderSteps()}}});
+}
+let lab={kind:"plant",sel:null,got:{},tries:0};
+function s3(){
+ const plant=lab.kind==="plant"; const keys=plant?["thanh","mang","chat","nhan","lucLap","khongBao"]:["mang","chat","nhan"];
+ lab.got={};lab.sel=null;
+ $("#stepbody").innerHTML=`<div class="card"><h3>Cấu tạo tế bào – gắn nhãn vào sơ đồ</h3>
+ <div class="chips"><button class="chip ${plant?"sel":""}" id="kp">Tế bào thực vật</button><button class="chip ${plant?"":"sel"}" id="ka">Tế bào động vật</button></div>
+ <p class="hint">Chọn một nhãn, rồi chạm vào đúng vị trí trên sơ đồ.</p>
+ <div class="row"><div class="col" id="lsvg">${cellSVG(lab.kind,"cellL")}</div><div class="col"><div class="chips" id="lchips">${shuffle(keys).map(k=>`<button class="chip" data-k="${k}">${PARTS[k]}</button>`).join("")}</div><div class="fb" id="lfb"></div>
+ ${WORDWALL_URL?`<a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="${WORDWALL_URL}">Chơi bản Wordwall của tổ</a>`:""}
+ <div class="goal"><b>Em nhớ:</b> tế bào đều có màng tế bào, chất tế bào và nhân; tế bào thực vật có thêm thành tế bào, và thường có lục lạp, không bào lớn.</div></div></div></div>`;
+ $("#kp").onclick=()=>{lab.kind="plant";s3()};$("#ka").onclick=()=>{lab.kind="animal";s3()};
+ $$("#lchips .chip").forEach(c=>c.onclick=()=>{if(c.classList.contains("used"))return;lab.sel=c.dataset.k;$$("#lchips .chip").forEach(x=>x.classList.toggle("sel",x===c))});
+ $$("#cellL [data-part]").forEach(el=>el.addEventListener("click",()=>{
+  if(!lab.sel){$("#lfb").className="fb no";$("#lfb").textContent="Hãy chọn một nhãn trước.";return}
+  const part=el.dataset.part; const fb=$("#lfb");
+  if(part===lab.sel){lab.got[part]=1;fb.className="fb ok";fb.textContent="✅ Đúng: "+PARTS[part];
+   const chip=$(`#lchips [data-k=${part}]`);chip.classList.add("used");chip.classList.remove("sel");lab.sel=null;
+   el.style.filter="drop-shadow(0 0 4px #ff8a1f)";
+   if(Object.keys(lab.got).length===keys.length){fb.textContent="🎉 Gắn đúng tất cả nhãn!";if(!stepDone[3]){stepDone[3]=1;addStar(2);renderSteps()}}}
+  else{fb.className="fb no";fb.textContent="❌ Chưa đúng. Chỗ em chạm không phải “"+PARTS[lab.sel]+"”. Thử lại nhé.";}}));
+}
+function s4(){
+ $("#stepbody").innerHTML=`<div class="card"><h3>Thực hành và vận dụng</h3>
+ <p>Vào <b>Phòng thực hành ảo</b> để quan sát tế bào biểu bì hành tây và tế bào trứng cá như trong SGK Bài 21.</p>
+ <button class="b" onclick="goTab('t3')">🔬 Mở kính hiển vi ảo</button>
+ <h3>Tình huống vận dụng</h3><p>Bạn Nam đặt tiêu bản lên kính, chuyển ngay sang vật kính 40x và vặn ốc to để lấy nét, nhưng hình rất mờ và nghe tiếng “cạch”. Theo em, Nam nên làm gì?</p><div id="q4"></div><div class="fb" id="f4"></div></div>`;
+ const o=[["Dừng lại, quay về vật kính nhỏ (4x/10x), lấy nét rõ rồi mới chuyển 40x và chỉ dùng ốc nhỏ",1],["Vặn ốc to mạnh hơn cho hình rõ",0],["Tăng ánh sáng tối đa rồi vặn tiếp",0],["Bỏ lamen ra cho dễ nhìn",0]];
+ $("#q4").innerHTML=shuffle(o).map(x=>`<button class="opt" data-c="${x[1]}">${x[0]}</button>`).join("");
+ $$("#q4 .opt").forEach(b=>b.onclick=()=>{const ok=b.dataset.c==="1";b.classList.add(ok?"ok":"no");$("#f4").className="fb "+(ok?"ok":"no");$("#f4").textContent=ok?"Đúng! Luôn bắt đầu từ vật kính nhỏ, lấy nét rồi mới đổi sang vật kính lớn; với 40x chỉ chỉnh ốc nhỏ để tránh làm vỡ lam kính.":"Chưa đúng. Hãy nghĩ đến an toàn cho tiêu bản và kính.";
+  if(ok&&!stepDone[4]){stepDone[4]=1;addStar(1);renderSteps()}});
+}
+$("#exp").onclick=()=>{const b=new Blob([JSON.stringify({sao:stars,tuDanhGia:sck})],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="tien-do-khtn6.json";a.click()};
+$("#clr").onclick=()=>{LS.d("khtn6_stars");LS.d("khtn6_self");stars=0;sck=[];$("#stars").textContent="⭐ 0";drawSelf()};
+renderSteps();
+
+/* ============ 2. HÌNH MINH HỌA ============ */
+const MP=[["thikinh","Thị kính","Nơi mắt nhìn vào; phóng đại ảnh của vật kính (thường 10x)."],["ong","Ống kính","Nối thị kính với vật kính."],["vatkinh","Vật kính","Các thấu kính 4x, 10x, 40x phóng đại vật; gắn trên đĩa quay."],["dia","Đĩa quay","Xoay để đổi vật kính."],["ban","Bàn kính","Đặt tiêu bản; có kẹp giữ lam kính."],["guong","Gương/đèn","Chiếu sáng tiêu bản."],["oc1","Ốc to","Điều chỉnh thô để thấy hình (dùng với vật kính nhỏ)."],["oc2","Ốc nhỏ","Điều chỉnh tinh để hình rõ nét (dùng với 40x)."],["chan","Chân và thân kính","Giữ vững kính."]];
+$("#msvg").innerHTML=`<svg viewBox="0 0 280 330" width="100%"><g id="mp">
+<rect id="m_chan" x="40" y="294" width="170" height="22" rx="8" fill="#455a64"/><rect x="150" y="70" width="28" height="228" rx="10" fill="#607d8b" id="m_chan2"/>
+<rect id="m_guong" x="88" y="270" width="56" height="16" rx="6" fill="#ffd23f" stroke="#c79a00"/>
+<rect id="m_ban" x="60" y="196" width="130" height="10" rx="3" fill="#90a4ae"/><rect x="78" y="190" width="30" height="6" fill="#cfd8dc"/>
+<rect id="m_vatkinh" x="86" y="150" width="14" height="34" rx="3" fill="#37474f"/><rect x="108" y="150" width="14" height="28" rx="3" fill="#546e7a"/>
+<ellipse id="m_dia" cx="104" cy="146" rx="36" ry="8" fill="#78909c"/>
+<rect id="m_ong" x="88" y="70" width="34" height="76" rx="6" fill="#78909c"/>
+<rect id="m_thikinh" x="92" y="30" width="26" height="42" rx="6" fill="#263238"/>
+<circle id="m_oc1" cx="176" cy="150" r="14" fill="#ff8a1f" stroke="#a05400" stroke-width="2"/><circle id="m_oc2" cx="176" cy="150" r="6" fill="#fff" stroke="#a05400" stroke-width="2"/></g></svg>`;
+const mapId={thikinh:"m_thikinh",ong:"m_ong",vatkinh:"m_vatkinh",dia:"m_dia",ban:"m_ban",guong:"m_guong",oc1:"m_oc1",oc2:"m_oc2",chan:"m_chan"};
+$("#mleg").innerHTML=MP.map((p,i)=>`<span data-k="${p[0]}">${i+1}. ${p[1]}</span>`).join("");
+$$("#mleg span").forEach(s=>{const on=()=>{$$("#mleg span").forEach(x=>x.classList.toggle("on",x===s));$$("#mp *").forEach(e=>e.style.filter="");const e=$("#"+mapId[s.dataset.k]);if(e)e.style.filter="drop-shadow(0 0 5px #ff8a1f) brightness(1.5)";$("#minfo").innerHTML="<b>"+MP.find(p=>p[0]===s.dataset.k)[1]+":</b> "+MP.find(p=>p[0]===s.dataset.k)[2]};s.onmouseenter=on;s.onclick=on});
+$("#plantsvg").innerHTML="<b>Tế bào thực vật</b>"+cellSVG("plant","pl2").replace(/class="hs"/g,"");
+$("#animsvg").innerHTML="<b>Tế bào động vật</b>"+cellSVG("animal","an2").replace(/class="hs"/g,"");
+$("#storysvg").innerHTML=`<svg viewBox="0 0 760 170" width="100%">${[["1","Tách vảy hành, cắt ô 7–8 mm, bóc lớp biểu bì mỏng"],["2","Đặt lên giọt nước cất trên lam kính"],["3","Đậy lamen nghiêng một cạnh, thấm nước thừa"],["4","Đặt lên bàn kính: 10x rồi 40x"]].map((s,i)=>{const x=10+i*188;return `<g transform="translate(${x},6)"><rect width="176" height="156" rx="12" fill="#eaf6f0" stroke="#177a60"/><circle cx="20" cy="20" r="13" fill="#0f5e4a"/><text x="20" y="25" text-anchor="middle" fill="#fff" font-weight="700" font-size="14">${s[0]}</text>
+${i==0?`<path d="M50 80c10-26 60-26 72 4-8 28-56 36-72-4z" fill="#f3e2f0" stroke="#b5528a"/><path d="M92 54l22 14" stroke="#6a4c93" stroke-width="3"/>`:""}
+${i==1?`<rect x="30" y="74" width="116" height="26" rx="3" fill="#cfe8f5" stroke="#6aa8c5"/><ellipse cx="88" cy="87" rx="26" ry="8" fill="#9fd4ec"/><rect x="62" y="40" width="8" height="28" rx="3" fill="#8a8a8a"/><circle cx="66" cy="72" r="3" fill="#6aa8c5"/>`:""}
+${i==2?`<rect x="30" y="80" width="116" height="26" rx="3" fill="#cfe8f5" stroke="#6aa8c5"/><path d="M46 80L150 60 150 72 46 90z" fill="#e6f6ff" stroke="#6aa8c5"/>`:""}
+${i==3?`<rect x="60" y="40" width="20" height="40" fill="#37474f"/><rect x="44" y="84" width="92" height="9" fill="#90a4ae"/><rect x="62" y="80" width="40" height="5" fill="#cfe8f5"/><text x="88" y="118" text-anchor="middle" font-size="12" fill="#0f5e4a">4x → 10x → 40x</text>`:""}
+<foreignObject x="6" y="${i==3?126:112}" width="164" height="50"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:11.5px;line-height:1.25;color:#14302a">${s[1]}</div></foreignObject></g>`}).join("")}</svg>`;
+$("#shapesvg").innerHTML=`<svg viewBox="0 0 760 120" width="100%"><g font-size="12" text-anchor="middle" fill="#14302a">
+<circle cx="70" cy="48" r="32" fill="#ffb347" stroke="#c9741a" stroke-width="3"/><text x="70" y="104">Tế bào trứng (hình cầu)</text>
+<g transform="translate(190,10)"><ellipse cx="50" cy="38" rx="42" ry="28" fill="#d4474a" stroke="#8b1d20" stroke-width="3"/><ellipse cx="50" cy="38" rx="16" ry="10" fill="#b02f33"/></g><text x="240" y="104">Hồng cầu (đĩa lõm)</text>
+<g transform="translate(350,8)" stroke="#6a4c93" stroke-width="3" fill="none"><path d="M50 40L10 6M50 40L90 8M50 40L8 70M50 40L92 74"/><circle cx="50" cy="40" r="14" fill="#b196d9"/></g><text x="400" y="104">Tế bào thần kinh (nhánh)</text>
+<polygon points="520,48 540,12 580,12 600,48 580,84 540,84" fill="#d7efc7" stroke="#4f8f3a" stroke-width="3"/><circle cx="560" cy="48" r="9" fill="#e8b3d0"/><text x="560" y="104">Biểu bì (nhiều cạnh)</text>
+<ellipse cx="690" cy="48" rx="46" ry="14" fill="#e2d1f2" stroke="#6a4c93" stroke-width="3"/><text x="690" y="104">Tế bào cơ trơn (thoi)</text></g></svg>`;
+
+/* ============ 3. KÍNH HIỂN VI ẢO ============ */
+function hash(a,b,s){let h=(Math.imul(a|0,374761393)+Math.imul(b|0,668265263)+Math.imul(s|0,2246822519))>>>0;h=Math.imul(h^(h>>>13),1274126177)>>>0;return((h^(h>>>16))>>>0)/4294967295}
+const SL={
+ hanh:{name:"Biểu bì vảy hành tây",need:40,best:2,pitch:{x:96,y:36},
+  cell(r,c){const w=96,h=36;return{x:c*w+(r&1?w/2:0),y:r*h,w:w,h:h,nx:(hash(r,c,3)-.5)*30,ny:(hash(r,c,4)-.5)*8}},
+  targets(ox,oy){const out=[];const r0=Math.round(oy/36),c0=Math.round(ox/96);for(let r=r0-2;r<=r0+2;r++)for(let c=c0-3;c<=c0+3;c++){const k=this.cell(r,c);out.push([k.x+k.nx,k.y+k.ny])}return out},
+  info:"Tế bào hình chữ nhật/nhiều cạnh xếp sát nhau thành một lớp mỏng. Ở 40x thấy rõ nhân và thành tế bào."},
+ trung:{name:"Tế bào trứng cá",need:10,best:-2,
+  cell(r,c){const p=78;return{x:c*p+(r&1?p/2:0)+(hash(r,c,1)-.5)*10,y:r*p*.87+(hash(r,c,2)-.5)*10,r:34+hash(r,c,3)*4}},
+  targets(ox,oy){const out=[];const r0=Math.round(oy/68),c0=Math.round(ox/78);for(let r=r0-2;r<=r0+2;r++)for(let c=c0-3;c<=c0+3;c++){const k=this.cell(r,c);out.push([k.x,k.y])}return out},
+  info:"Tế bào trứng cá hình cầu, rất lớn, rời nhau; quan sát được cả bằng mắt thường hoặc kính lúp. Không thấy thành tế bào."},
+ nm:{name:"Tế bào niêm mạc má người",need:40,best:0,
+  cell(r,c){const p=86;return{x:c*p+(r&1?p/2:0)+(hash(r,c,1)-.5)*26,y:r*p*.9+(hash(r,c,2)-.5)*26,rad:34+hash(r,c,3)*8,nx:(hash(r,c,4)-.5)*14,ny:(hash(r,c,5)-.5)*14}},
+  targets(ox,oy){const out=[];const r0=Math.round(oy/77),c0=Math.round(ox/86);for(let r=r0-2;r<=r0+2;r++)for(let c=c0-3;c<=c0+3;c++){const k=this.cell(r,c);out.push([k.x+k.nx,k.y+k.ny])}return out},
+  info:"Tế bào động vật: không có thành tế bào, hình dạng không đều, nhân nhỏ ở giữa (tiêu bản nhuộm xanh methylene)."}
+};
+const M={slide:"",mag:4,ox:0,oy:0,flags:{},crash:false,snaps:[]};
+const cv=$("#cv"),ctx=cv.getContext("2d"),W=560,H=560;
+function drawSpec(){
+ ctx.setTransform(1,0,0,1,0,0);
+ const lightPct=+$("#light").value; ctx.fillStyle="#fffbe8";ctx.fillRect(0,0,W,H);
+ if(!M.slide) return;
+ const sc=M.mag/10,sl=SL[M.slide];
+ ctx.setTransform(sc,0,0,sc,W/2-M.ox*sc,H/2-M.oy*sc);
+ const x0=M.ox-W/2/sc-120,x1=M.ox+W/2/sc+120,y0=M.oy-H/2/sc-80,y1=M.oy+H/2/sc+80;
+ const wall=(1.4+sc*.9)/sc;
+ if(M.slide==="hanh"){
+  const r0=Math.floor(y0/36),r1=Math.ceil(y1/36),c0=Math.floor(x0/96)-1,c1=Math.ceil(x1/96)+1;
+  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const k=sl.cell(r,c),w=k.w/2,h=k.h/2;
+   ctx.beginPath();ctx.rect(k.x-w,k.y-h,2*w,2*h);
+   ctx.fillStyle="rgba(250,236,246,.7)";ctx.fill();ctx.lineWidth=wall;ctx.strokeStyle="#a8588a";ctx.stroke();
+   if(sc>=.9){ctx.beginPath();ctx.arc(k.x+k.nx,k.y+k.ny,4.2,0,7);ctx.fillStyle="#d79ec0";ctx.fill();ctx.lineWidth=.8;ctx.strokeStyle="#8d4573";ctx.stroke();
+    if(sc>=3){ctx.beginPath();ctx.arc(k.x+k.nx+.8,k.y+k.ny-.6,1.3,0,7);ctx.fillStyle="#7a2f5e";ctx.fill();
+     for(let i=0;i<6;i++){ctx.fillStyle="rgba(190,150,175,.6)";ctx.fillRect(k.x+(hash(r,c,10+i)-.5)*w*1.4,k.y+(hash(r,c,20+i)-.5)*h*1.3,.9,.9)}}}}
+ }else if(M.slide==="trung"){
+  const r0=Math.floor(y0/68)-1,r1=Math.ceil(y1/68)+1,c0=Math.floor(x0/78)-1,c1=Math.ceil(x1/78)+1;
+  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const k=sl.cell(r,c);
+   const g=ctx.createRadialGradient(k.x-k.r*.3,k.y-k.r*.3,k.r*.1,k.x,k.y,k.r);g.addColorStop(0,"#ffd08a");g.addColorStop(.6,"#ff9a2e");g.addColorStop(1,"#d9601a");
+   ctx.beginPath();ctx.arc(k.x,k.y,k.r,0,7);ctx.fillStyle=g;ctx.fill();ctx.lineWidth=wall*.8;ctx.strokeStyle="rgba(160,70,10,.7)";ctx.stroke();
+   ctx.beginPath();ctx.arc(k.x-k.r*.35,k.y-k.r*.4,k.r*.18,0,7);ctx.fillStyle="rgba(255,255,255,.55)";ctx.fill();
+   if(sc>=1.8)for(let i=0;i<7;i++){ctx.beginPath();ctx.arc(k.x+(hash(r,c,30+i)-.5)*k.r*1.2,k.y+(hash(r,c,40+i)-.5)*k.r*1.2,2+hash(r,c,50+i)*3,0,7);ctx.fillStyle="rgba(255,225,150,.55)";ctx.fill()}}
+ }else{
+  const r0=Math.floor(y0/77)-1,r1=Math.ceil(y1/77)+1,c0=Math.floor(x0/86)-1,c1=Math.ceil(x1/86)+1;
+  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const k=sl.cell(r,c);ctx.beginPath();
+   for(let i=0;i<=9;i++){const a=i/9*6.2832,rr=k.rad*(.8+.25*hash(r,c,60+i%9));const px=k.x+Math.cos(a)*rr,py=k.y+Math.sin(a)*rr*.85;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}
+   ctx.closePath();ctx.fillStyle="rgba(205,225,240,.5)";ctx.fill();ctx.lineWidth=Math.max(.6/sc,wall*.5);ctx.strokeStyle="rgba(110,130,170,.8)";ctx.stroke();
+   if(sc>=.9){ctx.beginPath();ctx.arc(k.x+k.nx,k.y+k.ny,5.5,0,7);ctx.fillStyle="#4a5fa8";ctx.fill();ctx.lineWidth=.6;ctx.strokeStyle="#2c3a78";ctx.stroke()}}
+ }
+}
+function focusState(){
+ const fv=+$("#coarse").value+(+$("#fine").value-50)/10;
+ const best={4:30,10:42,40:55}[M.mag]+(M.slide?SL[M.slide].best:0);
+ const err=Math.abs(fv-best),k={4:.5,10:.9,40:1.8}[M.mag];
+ return{fv,best,blur:Math.min(12,err*k),sharp:err*k<=.6,crash:M.mag===40&&fv>best+6};
+}
+function renderScope(){
+ const f=focusState(),br=.35+(+$("#light").value)/100*0.85,ct=+$("#light").value>92?.75:1;
+ drawSpec();
+ const css=`blur(${f.blur.toFixed(1)}px) brightness(${br.toFixed(2)}) contrast(${ct})`;
+ cv.style.filter=css; cv.dataset.f=css;
+ $("#warn").style.display=f.crash&&M.slide?"block":"none"; if(f.crash&&M.slide)M.crash=true;
+ $("#cv1").textContent=$("#coarse").value;$("#cv2").textContent=$("#fine").value;$("#cv3").textContent=$("#light").value;
+ const um=Math.round(560/(M.mag/10)*1/ (M.mag===40?1:1));
+ $("#fov").textContent=M.slide?`Vật kính ${M.mag}x · thị kính 10x · phóng đại ${M.mag*10} lần · ${f.sharp?"✅ hình rõ nét":"🔎 hình chưa rõ – chỉnh ốc"}`:"Chọn tiêu bản để bắt đầu.";
+ checkMissions(f);
+}
+function targetsOK(){const sl=SL[M.slide];return sl.targets(M.ox,M.oy).some(t=>Math.hypot((t[0]-M.ox)*M.mag/10,(t[1]-M.oy)*M.mag/10)<70)}
+const MIS=["Chọn một tiêu bản","Dùng vật kính nhỏ (4x hoặc 10x), lấy nét cho hình rõ","Chuyển sang vật kính lớn đúng yêu cầu và lấy nét rõ (không để chạm lam kính)","Đưa nhân (hoặc một tế bào trứng) vào giữa vòng tròn","Bấm “Chụp” để ghi hình vào bảng thu hoạch"];
+function checkMissions(f){
+ const F=M.flags; if(M.slide)F[0]=1;
+ if(M.slide&&F[0]&&(M.mag===4||M.mag===10)&&f.sharp)F[1]=1;
+ if(M.slide&&F[1]&&M.mag===SL[M.slide].need&&f.sharp&&!f.crash)F[2]=1;
+ const ready=M.slide&&F[2]&&M.mag===SL[M.slide].need&&f.sharp&&targetsOK(); if(ready)F[3]=1;
+ $("#mis").innerHTML=MIS.map((m,i)=>`<li class="${F[i]?"done":""}">${m}</li>`).join("");
+ $("#snap").disabled=!ready;
+ $("#mfb").textContent=M.slide?SL[M.slide].info+(SL[M.slide].need===10?" (Tiêu bản này chỉ cần vật kính 10x.)":""):"";
+}
+$("#slsel").onchange=e=>{M.slide=e.target.value;M.ox=M.oy=0;M.flags={};M.crash=false;$("#mag [data-m=\"4\"]").click();$("#coarse").value=5;$("#fine").value=50;renderScope()};
+$$("#mag button").forEach(b=>b.onclick=()=>{M.mag=+b.dataset.m;$$("#mag button").forEach(x=>x.classList.toggle("on",x===b));renderScope()});
+["coarse","fine","light"].forEach(i=>$("#"+i).addEventListener("input",renderScope));
+$$("[data-mv]").forEach(b=>b.onclick=()=>{const d=40/(M.mag/10),m=b.dataset.mv;if(m==="l")M.ox-=d;if(m==="r")M.ox+=d;if(m==="u")M.oy-=d;if(m==="d")M.oy+=d;renderScope()});
+let drag=null;
+cv.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)});
+cv.addEventListener("pointermove",e=>{if(!drag)return;const rect=cv.getBoundingClientRect(),k=W/rect.width,sc=M.mag/10;M.ox-=(e.clientX-drag[0])*k/sc;M.oy-=(e.clientY-drag[1])*k/sc;drag=[e.clientX,e.clientY];renderScope()});
+cv.addEventListener("pointerup",()=>drag=null);cv.addEventListener("pointercancel",()=>drag=null);
+$("#snap").onclick=()=>{const url=cv.toDataURL("image/png");M.snaps.push({n:SL[M.slide].name+" – "+M.mag+"x",url,f:cv.dataset.f});
+ if(!M.flags[4]){M.flags[4]=1;addStar(M.crash?2:3)}
+ $("#gal").innerHTML=M.snaps.map(s=>`<div class="th"><div class="ring"><img src="${s.url}" style="filter:${s.f}" alt="${s.n}"></div>${s.n}</div>`).join("");checkMissions(focusState())};
+$("#chk").onclick=()=>{
+ const n=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d");
+ const has=(id,ws)=>ws.every(w=>n($(id).value).includes(w));
+ const a=has("#h1",["thanh","chat","nhan"]), b=has("#h2",["mang"]), c=has("#t1x",["chat"])||has("#t1x",["noan"]), d=n($("#t2x").value).includes("thanh")||n($("#t2x").value).includes("nhan");
+ const r=[];if(!a)r.push("Hành tây quan sát được: thành tế bào, chất tế bào, nhân.");if(!b)r.push("Hành tây không quan sát rõ: màng tế bào (sát thành, rất mỏng).");
+ if(!c)r.push("Trứng cá quan sát được: cả tế bào hình cầu, có chất tế bào (noãn hoàng) màu cam.");if(!d)r.push("Trứng cá không quan sát được thành tế bào hay nhân rõ ràng.");
+ $("#chkfb").className="fb "+(r.length?"no":"ok");$("#chkfb").innerHTML=r.length?"Em xem lại nhé:<br>• "+r.join("<br>• ")+"<br><span class=hint>(Đáp án chỉ để gợi ý, em đối chiếu thêm với hình quan sát của mình.)</span>":"🎉 Bảng thu hoạch hợp lý! Câu hỏi: thành phần chung là chất tế bào và màng; thành tế bào và hình dạng giúp phân biệt hành tây với trứng cá.";
+ if(!r.length)addStar(1)};
+renderScope();
+
+/* ============ 4. KIỂM TRA ============ */
+const QS=[
+ {t:"mc",q:"Đơn vị cấu trúc và chức năng cơ bản của sự sống là gì?",o:["Tế bào","Mô","Cơ quan","Phân tử"],a:0,e:"Mọi sinh vật (trừ virus) đều cấu tạo từ tế bào."},
+ {t:"mc",q:"Tế bào nào dưới đây có thể quan sát bằng mắt thường hoặc kính lúp?",o:["Tế bào trứng cá","Tế bào biểu bì hành tây","Tế bào vi khuẩn","Tế bào hồng cầu"],a:0,e:"Tế bào trứng có kích thước lớn nên nhìn được bằng mắt thường."},
+ {t:"mc",q:"Khi quan sát tiêu bản biểu bì hành tây, em đặt tiêu bản lên bàn kính rồi dùng vật kính nào trước?",o:["Vật kính nhỏ (10x)","Vật kính 40x","Vật kính nào cũng được","Bỏ vật kính, chỉ dùng thị kính"],a:0,e:"Luôn lấy nét ở vật kính nhỏ trước rồi mới chuyển sang 40x."},
+ {t:"mc",q:"Thành phần nào có ở tế bào thực vật nhưng không có ở tế bào động vật?",o:["Thành tế bào","Màng tế bào","Chất tế bào","Nhân"],a:0,e:"Thành tế bào (và lục lạp ở phần xanh) chỉ có ở tế bào thực vật."},
+ {t:"tf",q:"Ở vật kính 40x, chỉ dùng ốc nhỏ để lấy nét và không dùng ốc to.",a:true,e:"Dùng ốc to ở 40x dễ làm vật kính chạm, vỡ lam kính."},
+ {t:"tf",q:"Em có thể thấy nhân trong tế bào biểu bì hành tây khi quan sát ở vật kính 40x.",a:true,e:"Đúng, nhân là chấm tròn rõ hơn trong chất tế bào."},
+ {t:"tf",q:"Tế bào hành tây và tế bào trứng cá có hình dạng và kích thước giống hệt nhau.",a:false,e:"Tế bào hành tây nhiều cạnh, xếp sát nhau và nhỏ hơn; trứng cá hình cầu, lớn, rời nhau."},
+ {t:"mc",q:"Lamen (lá kính mỏng) được đậy lên tiêu bản nhằm mục đích gì?",o:["Giữ tiêu bản phẳng, hạn chế bọt khí và bảo vệ vật kính","Làm tế bào to hơn","Nhuộm màu tế bào","Làm khô tiêu bản"],a:0,e:"Lamen làm mẫu mỏng phẳng và bảo vệ mẫu."},
+ {t:"order",q:"Sắp xếp các bước làm tiêu bản biểu bì hành tây theo thứ tự đúng:",items:["Tách một vảy hành, bóc lớp biểu bì mỏng","Đặt lớp biểu bì lên giọt nước cất trên lam kính","Đậy lamen, thấm nước thừa bằng giấy thấm","Đặt lên bàn kính, quan sát ở 10x rồi 40x"],e:"Trình tự theo SGK Bài 21."},
+ {t:"mc",q:"Đặc điểm nào giúp phân biệt tế bào biểu bì hành tây với tế bào niêm mạc má người?",o:["Có thành tế bào, các tế bào xếp sát nhau","Có nhân","Có chất tế bào","Có kích thước rất nhỏ"],a:0,e:"Cả hai đều có nhân và chất tế bào; thành tế bào là đặc điểm phân biệt."}
+];
+let qstate;
+function renderQuiz(){
+ qstate={done:0,score:0,order:[]};
+ $("#quiz").innerHTML=QS.map((q,i)=>{
+  let body="";
+  if(q.t==="mc"){const idx=shuffle(q.o.map((_,k)=>k));q._idx=idx;body=idx.map(k=>`<button class="opt" data-i="${i}" data-k="${k}">${q.o[k]}</button>`).join("")}
+  else if(q.t==="tf")body=`<button class="opt" data-i="${i}" data-k="1">Đúng</button><button class="opt" data-i="${i}" data-k="0">Sai</button>`;
+  else body=`<div class="chips" id="oi${i}">${shuffle(q.items.map((_,k)=>k)).map(k=>`<button class="chip" data-i="${i}" data-k="${k}">${q.items[k]}</button>`).join("")}</div><div class="hint" id="oo${i}">Bấm các bước theo thứ tự: </div><button class="b alt" data-reset="${i}">Làm lại</button>`;
+  return `<div class="card" id="q${i}"><b>Câu ${i+1}.</b> ${q.q}${body}<div class="fb" id="fq${i}"></div></div>`}).join("")+`<div class="card" style="text-align:center"><div id="qres" style="font-size:20px;font-weight:800;color:var(--g)">Điểm: 0/10</div><button class="b" id="qre">Làm lại (đổi thứ tự đáp án)</button></div>`;
+ $$("#quiz .opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,q=QS[i];if(qstate.order[i]!==undefined)return;
+  const k=+b.dataset.k;const ok=q.t==="mc"?k===q.a:(k===1)===q.a;fin(i,ok,b)});
+ $$("#quiz .chips .chip").forEach(c=>c.onclick=()=>{const i=+c.dataset.i;if(qstate.order[i]!==undefined||c.classList.contains("used"))return;
+  const sel=qstate["s"+i]=(qstate["s"+i]||[]);sel.push(+c.dataset.k);c.classList.add("used");$("#oo"+i).textContent="Em đã chọn "+sel.length+"/"+QS[i].items.length+" bước: "+sel.map(k=>QS[i].items[k].split(",")[0]).join(" → ");
+  if(sel.length===QS[i].items.length){const ok=sel.every((k,j)=>k===j);fin(i,ok)}});
+ $$("[data-reset]").forEach(b=>b.onclick=()=>{const i=+b.dataset.reset;if(qstate.order[i]!==undefined)return;qstate["s"+i]=[];$$(`#oi${i} .chip`).forEach(c=>c.classList.remove("used"));$("#oo"+i).textContent="Bấm các bước theo thứ tự: "});
+ $("#qre").onclick=renderQuiz;
+}
+function fin(i,ok,btn){const q=QS[i];qstate.order[i]=ok;qstate.done++;if(ok)qstate.score++;
+ if(btn)btn.classList.add(ok?"ok":"no");
+ if(q.t==="mc"&&!ok){const right=$(`#q${i} [data-k="${q.a}"]`);if(right)right.classList.add("ok")}
+ $("#fq"+i).className="fb "+(ok?"ok":"no");$("#fq"+i).textContent=(ok?"✅ Đúng. ":"❌ Chưa đúng. ")+q.e;
+ $("#qres").textContent="Điểm: "+qstate.score+"/10"+(qstate.done===QS.length?(qstate.score>=9?" — Xuất sắc! 🏆":qstate.score>=7?" — Khá tốt!":" — Em ôn lại phần Tự học nhé"):"");
+ if(qstate.done===QS.length&&qstate.score>=8)addStar(2)}
+renderQuiz();
+$$(".rb").forEach(s=>s.onchange=()=>{const t=$$(".rb").reduce((a,x)=>a+ +x.value,0);$("#rtot").textContent=t;$("#rlv").textContent=t>=9?"Mức Tốt":t>=7?"Mức Khá":t>=5?"Mức Đạt":"Chưa đạt – cần luyện thêm"});
+
+/* ============ 5. TỰ HỌC ============ */
+const LV=[
+ {c:"lv1",n:"Mức 1 – Nhận biết",items:[
+  {q:"Kể tên 3 thành phần chính có ở mọi tế bào.",a:"Màng tế bào, chất tế bào, nhân.",h:["Nhớ lại sơ đồ gắn nhãn ở Bài giảng số.","Có 1 bộ phận bao bên ngoài, 1 phần lỏng bên trong và 1 “trung tâm điều khiển"+"”."]},
+  {q:"Kể tên 3 bộ phận chính của kính hiển vi quang học.",a:"Thị kính, vật kính, bàn kính (còn có ốc to, ốc nhỏ, gương/đèn…).",h:["Xem hình ở thẻ “Trình bày, minh họa”.","Chỗ mắt nhìn vào là…?"]}]},
+ {c:"lv2",n:"Mức 2 – Thông hiểu",items:[
+  {q:"Vì sao phải dùng vật kính nhỏ trước khi đổi sang vật kính 40x?",a:"Vật kính nhỏ cho vùng nhìn rộng, dễ tìm và lấy nét tiêu bản; sau đó mới chuyển 40x và chỉ chỉnh ốc nhỏ để tránh chạm vỡ lam kính.",h:["Vùng nhìn rộng hay hẹp thì dễ tìm mẫu hơn?","Vật kính 40x ở rất gần lam kính."]},
+  {q:"Nêu 2 điểm khác nhau giữa tế bào hành tây và tế bào trứng cá.",a:"Hành tây: nhỏ, nhiều cạnh, xếp sát nhau, có thành tế bào; trứng cá: lớn, hình cầu, rời nhau.",h:["So hình dạng và kích thước.","So cách sắp xếp các tế bào."]}]},
+ {c:"lv3",n:"Mức 3 – Vận dụng",items:[
+  {q:"Em quan sát tiêu bản thấy toàn các “bọt tròn” trong suốt, không thấy nhân. Em đoán nguyên nhân và cách khắc phục.",a:"Có thể là bọt khí do đậy lamen không đúng cách (phải đậy nghiêng từ một cạnh); làm lại tiêu bản, đậy lamen từ một cạnh và thấm nước thừa.",h:["Hình tròn, viền đen đậm, rỗng bên trong là dấu hiệu của gì?","Xem lại bước 3 làm tiêu bản."]},
+  {q:"Vì sao ăn cà rốt, rau xanh… lại gọi là ăn các tế bào thực vật? Tế bào thực vật có đặc điểm nào khác tế bào động vật?",a:"Rau, củ được cấu tạo từ tế bào thực vật; chúng có thành tế bào, và tế bào ở phần xanh có lục lạp.",h:["Rau củ có phải là sinh vật (hoặc bộ phận của sinh vật) không?"]}]}];
+$("#selfstudy").innerHTML=LV.map(l=>`<div class="card"><h3><span class="lv ${l.c}">${l.n}</span></h3>${l.items.map(it=>`<div style="margin:8px 0"><b>${it.q}</b><br><input type="text" style="width:100%;margin-top:4px" placeholder="Em viết câu trả lời…">
+ ${it.h.map((h,i)=>`<details><summary>Gợi ý ${i+1}</summary>${h}</details>`).join("")}<details><summary>Xem đáp án mẫu (sau khi em đã tự làm)</summary>${it.a}</details></div>`).join("")}</div>`).join("");
+const SC=["Em nêu được tế bào là đơn vị cơ bản của sự sống","Em gọi tên được các bộ phận chính của kính hiển vi","Em làm được tiêu bản biểu bì hành tây","Em lấy nét rõ ở 10x và 40x an toàn","Em phân biệt được tế bào hành tây và tế bào trứng cá"];
+var sck=JSON.parse(LS.g("khtn6_self")||"[]");
+function drawSelf(){$("#selfchk").innerHTML=SC.map((s,i)=>`<label style="display:block;margin:4px 0"><input type="checkbox" data-i="${i}" ${sck[i]?"checked":""}> ${s}</label>`).join("");
+ $$("#selfchk input").forEach(c=>c.onchange=()=>{sck[+c.dataset.i]=c.checked;LS.s("khtn6_self",JSON.stringify(sck));upd()});upd()}
+function upd(){const n=SC.filter((_,i)=>sck[i]).length;$("#selffb").textContent=n===SC.length?"🎉 Em đã tự tin cả 5 mục! Hãy làm bài kiểm tra để xác nhận.":`Em đã tự tin ${n}/5 mục. Mục chưa tick: ôn ở thẻ tương ứng, rồi quay lại.`}
+drawSelf();
+</script>
+</body>
+</html>
